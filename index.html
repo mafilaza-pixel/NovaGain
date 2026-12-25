@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novagain - Accueil</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#09245e}
+header{background:linear-gradient(120deg,#0033ad,#087bff);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold}
+main{padding:14px;max-width:650px;margin:auto}
+.welcome{background:linear-gradient(120deg,#002c9e,#087bff);color:white;padding:20px;border-radius:16px;margin-bottom:15px}
+.balance{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #b5cafa;margin-bottom:15px}
+.balance small{color:#52688f}
+.amount{font-size:30px;font-weight:bold;margin-top:8px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0}
+.actions button{border:0;border-radius:12px;padding:15px 3px;color:white;font-weight:bold;background:#0864ed}
+.actions button:nth-child(2){background:#00bd81}
+.actions button:nth-child(3){background:#a329e8}
+.actions button:nth-child(4){background:#f5a900}
+.card{background:white;padding:17px;border-radius:15px;margin-bottom:14px;box-shadow:0 2px 8px #d3e0f5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
+.stats div{background:#f2f6ff;padding:12px 3px;border-radius:10px;font-size:12px}
+.stats strong{display:block;font-size:17px;margin-top:6px}
+.daily{background:linear-gradient(100deg,#002b9a,#087bff);color:white;padding:17px;border-radius:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 3px;box-shadow:0 -3px 12px #ccd8ed}
+nav button{border:0;background:none;color:#12336e;font-size:12px;font-weight:bold}
+button{cursor:pointer}
+h3{margin-top:0}
+@media(max-width:360px){.amount{font-size:25px}.actions{gap:4px}.actions button{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">👛 NOVAGAIN</div>
+<div>🔔　👤</div>
+</header>
+<main>
+<section class="welcome">
+<strong>Bonjour, Bienvenue sur Novagain !</strong>
+<p>Ensemble vers plus de gains 💙</p>
+</section>
+<section class="balance">
+<small>👁 Solde disponible</small>
+<div class="amount">0 Ar</div>
+</section>
+<div class="actions">
+<button onclick="show('Dépôt')">⬇️<br>Dépôt</button>
+<button onclick="show('Retrait')">⬆️<br>Retrait</button>
+<button onclick="show('Daily Claim')">🎁<br>Daily</button>
+<button onclick="show('Tâches')">📋<br>Tâches</button>
+</div>
+<section class="card">
+<h3>📊 Statistiques</h3>
+<div class="stats">
+<div>👥 Membres<strong>0</strong></div>
+<div>🔄 Transactions<strong>0</strong></div>
+<div>🏆 Récompenses<strong>0 Ar</strong></div>
+</div>
+</section>
+<section class="daily">
+<h3>👑 Daily Claim</h3>
+Connectez-vous chaque jour pour découvrir vos missions !
+</section>
+<section class="card">
+<h3>Bienvenue sur NOVAGAIN</h3>
+<p>Votre plateforme de missions et d'opportunités.</p>
+</section>
+</main>
+<nav>
+<button onclick="show('Accueil')">🏠<br>Accueil</button>
+<button onclick="show('Historique')">🕘<br>Historique</button>
+<button onclick="show('Équipe')">👥<br>Équipe</button>
+<button onclick="show('Profil')">👤<br>Profil</button>
+</nav>
+<script>
+function show(page){
+alert(page+" - NOVAGAIN");
+}
+</script>
+</body>
+</html>
