@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Novagain - Accueil</title>
+<title>Novagain</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#09245e}
 header{background:linear-gradient(120deg,#0033ad,#087bff);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:bold}
-main{padding:14px;max-width:650px;margin:auto}
+main{padding:14px;max-width:650px;margin:auto;padding-bottom:85px}
 .welcome{background:linear-gradient(120deg,#002c9e,#087bff);color:white;padding:20px;border-radius:16px;margin-bottom:15px}
 .balance{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #b5cafa;margin-bottom:15px}
 .balance small{color:#52688f}
@@ -29,29 +29,48 @@ nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify
 nav button{border:0;background:none;color:#12336e;font-size:12px;font-weight:bold}
 button{cursor:pointer}
 h3{margin-top:0}
+.page{display:none}
+.page.active{display:block}
+.method{border:1px solid #d9e5f8;border-radius:10px;padding:13px;margin:9px 0;display:flex;align-items:center;gap:12px;background:#f8faff}
+.method input{width:auto}
+input[type=number],input[type=text],input[type=file]{width:100%;padding:12px;margin:8px 0;border:1px solid #d0def2;border-radius:9px}
+.copy{background:#087bff;padding:10px 15px;border-radius:8px;color:white;border:0}
+.primary{width:100%;padding:13px;margin-top:12px;background:#064fe0;color:white;border:0;border-radius:9px;font-weight:bold}
+.address{background:#edf4ff;padding:12px;border-radius:9px;overflow-wrap:anywhere;margin:10px 0;font-weight:bold}
+.paymentDetails{display:none;margin-top:15px}
+.back{background:#e7efff;color:#0646b5;margin-bottom:12px}
+.note{font-size:12px;color:#637696;line-height:1.5}
 @media(max-width:360px){.amount{font-size:25px}.actions{gap:4px}.actions button{font-size:11px}}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">👛 NOVAGAIN</div>
 <div>🔔　👤</div>
 </header>
+
 <main>
-<section class="welcome">
+
+<!-- ACCUEIL -->
+<section id="Accueil" class="page active">
+<div class="welcome">
 <strong>Bonjour, Bienvenue sur Novagain !</strong>
 <p>Ensemble vers plus de gains 💙</p>
-</section>
+</div>
+
 <section class="balance">
 <small>👁 Solde disponible</small>
 <div class="amount">0 Ar</div>
 </section>
+
 <div class="actions">
 <button onclick="show('Dépôt')">⬇️<br>Dépôt</button>
 <button onclick="show('Retrait')">⬆️<br>Retrait</button>
 <button onclick="show('Daily Claim')">🎁<br>Daily</button>
 <button onclick="show('Tâches')">📋<br>Tâches</button>
 </div>
+
 <section class="card">
 <h3>📊 Statistiques</h3>
 <div class="stats">
@@ -60,24 +79,199 @@ h3{margin-top:0}
 <div>🏆 Récompenses<strong>0 Ar</strong></div>
 </div>
 </section>
+
 <section class="daily">
 <h3>👑 Daily Claim</h3>
 Connectez-vous chaque jour pour découvrir vos missions !
 </section>
+
 <section class="card">
 <h3>Bienvenue sur NOVAGAIN</h3>
 <p>Votre plateforme de missions et d'opportunités.</p>
 </section>
+</section>
+
+<!-- DEPOT -->
+<section id="Dépôt" class="page">
+<button class="back" onclick="show('Accueil')">← Retour à l'accueil</button>
+
+<div class="card">
+<h2>💰 Effectuer un dépôt</h2>
+<p>Choisissez votre méthode de paiement.</p>
+
+<label class="method">
+<input type="radio" name="method" value="orange" onchange="showPayment()">
+🟠 Orange Money
+</label>
+
+<label class="method">
+<input type="radio" name="method" value="airtel" onchange="showPayment()">
+🔴 Airtel Money
+</label>
+
+<label class="method">
+<input type="radio" name="method" value="usdt" onchange="showPayment()">
+💎 USDT BEP20
+</label>
+
+<div id="paymentDetails" class="paymentDetails">
+<h3 id="paymentTitle"></h3>
+<p id="paymentName"></p>
+<div class="address" id="paymentAddress"></div>
+<button class="copy" onclick="copyPayment()">📋 Copier les coordonnées</button>
+</div>
+
+<hr>
+<label>Montant à déposer (Ar)</label>
+<input type="number" id="depositAmount" min="2500" placeholder="Minimum 2500 Ar">
+
+<label>Référence / Transaction Hash</label>
+<input type="text" id="transactionRef" placeholder="Référence du transfert">
+
+<label>Preuve de paiement</label>
+<input type="file" id="paymentProof" accept="image/*">
+
+<button class="primary" onclick="submitDeposit()">✓ Confirmer mon dépôt</button>
+
+<p class="note">
+Votre demande devra être vérifiée par l'administrateur avant toute validation.
+Ne communiquez jamais votre mot de passe ou votre clé privée.
+</p>
+<p id="depositMessage"></p>
+</div>
+</section>
+
+<!-- AUTRES PAGES -->
+<section id="Retrait" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>💸 Retrait</h2>
+<p>Choisissez votre méthode de retrait.</p>
+<select id="withdrawMethod">
+<option>Orange Money</option>
+<option>Airtel Money</option>
+<option>MVola</option>
+</select>
+<input type="number" id="withdrawAmount" placeholder="Montant à retirer">
+<input type="text" id="withdrawNumber" placeholder="Votre numéro">
+<button class="primary" onclick="alert('Le retrait sera disponible après connexion du serveur.')">Demander un retrait</button>
+</div>
+</section>
+
+<section id="Daily Claim" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>🎁 Daily Claim</h2>
+<p>Consultez vos missions quotidiennes.</p>
+<p>Les récompenses seront disponibles après validation des missions.</p>
+</div>
+</section>
+
+<section id="Tâches" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>📋 Mes tâches</h2>
+<p>Les missions seront publiées ici.</p>
+</div>
+</section>
+
+<section id="Historique" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>🕘 Historique</h2>
+<p>Aucune transaction pour le moment.</p>
+</div>
+</section>
+
+<section id="Équipe" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>👥 Mon équipe</h2>
+<p>Votre espace de parrainage.</p>
+</div>
+</section>
+
+<section id="Profil" class="page">
+<div class="card">
+<button class="back" onclick="show('Accueil')">← Retour</button>
+<h2>👤 Mon profil</h2>
+<input type="text" placeholder="Nom complet">
+<input type="text" placeholder="Téléphone">
+<input type="text" placeholder="Email">
+<button class="primary" onclick="alert('La sauvegarde nécessite un serveur sécurisé.')">Enregistrer</button>
+</div>
+</section>
+
 </main>
+
 <nav>
 <button onclick="show('Accueil')">🏠<br>Accueil</button>
 <button onclick="show('Historique')">🕘<br>Historique</button>
 <button onclick="show('Équipe')">👥<br>Équipe</button>
 <button onclick="show('Profil')">👤<br>Profil</button>
 </nav>
+
 <script>
+const paymentData={
+orange:{
+title:"Orange Money",
+name:"Nom du bénéficiaire : Zafimanoela Sija",
+address:"0373365322"
+},
+airtel:{
+title:"Airtel Money",
+name:"Nom du bénéficiaire : Zafimanoela Tsirongaty Angelot Lambo",
+address:"0334845239"
+},
+usdt:{
+title:"USDT BEP20",
+name:"Wallet Admin",
+address:"0x3f5FAB78aA28957A8168e0b00900C63141b6aE4C"
+}
+};
+
 function show(page){
-alert(page+" - NOVAGAIN");
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+window.scrollTo(0,0);
+}
+
+function showPayment(){
+const selected=document.querySelector('input[name="method"]:checked');
+if(!selected)return;
+const d=paymentData[selected.value];
+document.getElementById('paymentTitle').textContent=d.title;
+document.getElementById('paymentName').textContent=d.name;
+document.getElementById('paymentAddress').textContent=d.address;
+document.getElementById('paymentDetails').style.display='block';
+}
+
+function copyPayment(){
+const selected=document.querySelector('input[name="method"]:checked');
+if(!selected)return;
+const address=paymentData[selected.value].address;
+if(navigator.clipboard && window.isSecureContext){
+navigator.clipboard.writeText(address)
+.then(()=>alert("Coordonnées copiées !"))
+.catch(()=>alert("Copiez : "+address));
+}else{
+alert("Copiez manuellement : "+address);
+}
+}
+
+function submitDeposit(){
+const selected=document.querySelector('input[name="method"]:checked');
+const amount=Number(document.getElementById('depositAmount').value);
+const ref=document.getElementById('transactionRef').value.trim();
+const proof=document.getElementById('paymentProof').files[0];
+
+if(!selected){alert("Choisissez une méthode de paiement.");return;}
+if(!amount || amount<2500){alert("Le dépôt minimum est de 2500 Ar.");return;}
+if(!ref){alert("Entrez la référence du paiement.");return;}
+if(!proof){alert("Ajoutez une preuve de paiement.");return;}
+
+document.getElementById('depositMessage').textContent=
+"Formulaire vérifié localement. La demande n'a pas encore été envoyée à l'administrateur. Le serveur sécurisé doit être connecté.";
 }
 </script>
 </body>
