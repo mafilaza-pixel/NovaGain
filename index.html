@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOVAGAIN</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#09245e}
@@ -13,39 +14,48 @@ header{background:linear-gradient(135deg,#0033ad,#087bff);color:white;padding:20
 header h2{margin:0}
 .container{padding:16px;max-width:650px;margin:auto}
 .card{background:white;padding:17px;border-radius:15px;margin:13px 0;box-shadow:0 3px 12px #b5cafa}
-button{border:0;background:#1268e8;color:white;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+button{border:0;background:#1268e8;color:white;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;margin:3px}
 input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd8ec;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 3px;box-shadow:0 -3px 12px #0001}
-nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
-.page{display:none;padding-bottom:85px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;flex-wrap:wrap;padding:8px 2px;box-shadow:0 -3px 12px #0001}
+nav button{background:white;color:#1456b9;padding:8px;font-size:11px}
+.page{display:none;padding-bottom:95px}
 .page.active{display:block}
 .full{width:100%}
 .small{font-size:13px;color:#667}
 .auth{max-width:420px;margin:35px auto;padding:20px}
-.hidden{display:none}
+.hidden{display:none!important}
+.status{font-weight:bold;color:#1268e8}
 </style>
 </head>
+
 <body>
 
+<!-- CONNEXION -->
 <div id="auth" class="auth">
  <div class="card">
   <h1 style="color:#1268e8;text-align:center">👛 NOVAGAIN</h1>
   <h3 id="authTitle">Connexion</h3>
+
   <div id="registerFields" class="hidden">
    <input id="fullName" placeholder="Nom complet">
    <input id="phone" placeholder="Téléphone">
   </div>
+
   <input id="email" type="email" placeholder="Adresse email">
   <input id="password" type="password" placeholder="Mot de passe">
+
   <button class="full" onclick="authenticate()">Continuer</button>
   <p id="authMessage" class="small"></p>
+
   <p onclick="toggleAuth()" style="color:#1268e8;cursor:pointer;text-align:center">
    Créer un compte / Se connecter
   </p>
  </div>
 </div>
 
+<!-- APPLICATION -->
 <div id="app" class="hidden">
+
 <header>
  <h2>👛 NOVAGAIN</h2>
  <p>Bienvenue sur votre espace</p>
@@ -53,16 +63,19 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
 
 <div class="container">
 
+<!-- ACCUEIL -->
 <section id="home" class="page active">
  <div class="card">
   <p>Solde disponible</p>
   <h1 id="balance">0 Ar</h1>
   <p id="userName">Mon compte</p>
  </div>
+
  <div class="card">
   <h3>Bienvenue sur NOVAGAIN</h3>
   <p>Gérez votre compte, vos dépôts et vos retraits.</p>
  </div>
+
  <div class="card">
   <button onclick="showPage('deposit')">Dépôt</button>
   <button onclick="showPage('withdraw')">Retrait</button>
@@ -71,58 +84,74 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
  </div>
 </section>
 
+<!-- DEPOT -->
 <section id="deposit" class="page">
  <div class="card">
   <h3>Effectuer un dépôt</h3>
+
   <label>Montant (minimum 2500 Ar)</label>
   <input id="depositAmount" type="number" placeholder="Montant en Ariary">
+
   <label>Méthode de paiement</label>
   <select id="depositMethod">
    <option>Orange Money</option>
    <option>Airtel Money</option>
    <option>USDT BEP20</option>
   </select>
+
   <div class="card">
    <b>Orange Money</b><br>
    0373365322<br>
    Nom : Zafimanoela Sija
    <hr>
+
    <b>Airtel Money</b><br>
    0334845239<br>
    Nom : Zafimanoela Tsirongaty Angelot Lambo
    <hr>
+
    <b>USDT BEP20</b><br>
    0x3f5FAB78aA28957A8168e0b00900C63141b6aE4C
   </div>
+
   <input id="reference" placeholder="Référence de transaction">
   <button class="full" onclick="submitDeposit()">Envoyer la demande</button>
   <p id="depositMessage" class="small"></p>
  </div>
 </section>
 
+<!-- RETRAIT -->
 <section id="withdraw" class="page">
  <div class="card">
   <h3>Demande de retrait</h3>
+
   <input id="withdrawAmount" type="number" placeholder="Montant (minimum 2500 Ar)">
+
   <select id="withdrawMethod">
    <option>Orange Money</option>
    <option>Airtel Money</option>
    <option>MVola</option>
   </select>
+
   <input id="withdrawPhone" placeholder="Numéro de réception">
+
   <button class="full" onclick="requestWithdraw()">Envoyer la demande</button>
   <p id="withdrawMessage"></p>
  </div>
 </section>
 
+<!-- DAILY CLAIM -->
 <section id="daily" class="page">
  <div class="card">
   <h3>Daily Claim</h3>
   <p>Les récompenses ne sont pas encore activées.</p>
-  <button class="full" onclick="alert('Daily Claim non activé pour le moment.')">Réclamer</button>
+  <button class="full" onclick="alert('Daily Claim non activé pour le moment.')">
+   Réclamer
+  </button>
  </div>
 </section>
 
+<!-- TACHES -->
 <section id="tasks" class="page">
  <div class="card">
   <h3>Tâches quotidiennes</h3>
@@ -130,6 +159,7 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
  </div>
 </section>
 
+<!-- HISTORIQUE -->
 <section id="history" class="page">
  <div class="card">
   <h3>Historique</h3>
@@ -137,6 +167,7 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
  </div>
 </section>
 
+<!-- EQUIPE -->
 <section id="team" class="page">
  <div class="card">
   <h3>Équipe</h3>
@@ -144,6 +175,7 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
  </div>
 </section>
 
+<!-- PROFIL -->
 <section id="profile" class="page">
  <div class="card">
   <h3>Mon profil</h3>
@@ -152,28 +184,56 @@ nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
  </div>
 </section>
 
+<!-- ADMIN -->
+<section id="admin" class="page">
+ <div class="card">
+  <h2>👑 Administration NOVAGAIN</h2>
+  <p>Bienvenue dans votre espace administrateur.</p>
+
+  <button class="full" onclick="loadAdminDeposits()">
+   Actualiser les dépôts
+  </button>
+
+  <h3>Demandes de dépôt</h3>
+  <div id="adminDeposits">Appuyez sur Actualiser.</div>
+ </div>
+</section>
+
 </div>
 
+<!-- NAVIGATION -->
 <nav>
  <button onclick="showPage('home')">Accueil</button>
  <button onclick="showPage('history')">Historique</button>
  <button onclick="showPage('team')">Équipe</button>
  <button onclick="showPage('profile')">Profil</button>
+ <button id="adminNav" class="hidden" onclick="showPage('admin')">👑 Admin</button>
 </nav>
+
 </div>
 
 <script>
 const SUPABASE_URL="https://voulxgghuzoannrczbno.supabase.co";
 const SUPABASE_KEY="sb_publishable_bypqGOID3GpRjn4NyVimgw_paJyo6Cy";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
 let registering=false;
 let currentUser=null;
+let isAdmin=false;
 
 function toggleAuth(){
  registering=!registering;
- document.getElementById("registerFields").classList.toggle("hidden",!registering);
- document.getElementById("authTitle").textContent=registering?"Inscription":"Connexion";
+
+ document.getElementById("registerFields")
+ .classList.toggle("hidden",!registering);
+
+ document.getElementById("authTitle").textContent=
+ registering?"Inscription":"Connexion";
+
  document.getElementById("authMessage").textContent="";
 }
 
@@ -181,7 +241,14 @@ async function authenticate(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const message=document.getElementById("authMessage");
+
+ if(!email||!password){
+  message.textContent="Entrez votre email et mot de passe.";
+  return;
+ }
+
  message.textContent="Chargement...";
+
  let result;
 
  if(registering){
@@ -189,13 +256,14 @@ async function authenticate(){
   const phone=document.getElementById("phone").value.trim();
 
   result=await db.auth.signUp({
-   email:email,
-   password:password,
+   email,
+   password,
    options:{
-    data:{full_name:full_name,phone:phone},
+    data:{full_name,phone},
     emailRedirectTo:"https://mafilaza-pixel.github.io/NovaGain/"
    }
   });
+
  }else{
   result=await db.auth.signInWithPassword({email,password});
  }
@@ -208,42 +276,83 @@ async function authenticate(){
  if(result.data.session){
   await openApp(result.data.user);
  }else{
-  message.textContent="Inscription réussie ! Vérifiez votre email pour confirmer votre compte.";
+  message.textContent=
+  "Inscription réussie ! Vérifiez votre email pour confirmer votre compte.";
  }
 }
 
 async function openApp(user){
  currentUser=user;
+
  document.getElementById("auth").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
 
  const name=user.user_metadata?.full_name||"Mon compte";
+
  document.getElementById("userName").textContent=name;
  document.getElementById("profileEmail").textContent=user.email;
 
- const {data,error}=await db.from("profiles")
-  .select("*").eq("id",user.id).maybeSingle();
+ const {data,error}=await db
+ .from("profiles")
+ .select("*")
+ .eq("id",user.id)
+ .maybeSingle();
 
  if(!data&&!error){
-  const {error:insertError}=await db.from("profiles").insert({
+  await db.from("profiles").insert({
    id:user.id,
    full_name:name,
    phone:user.user_metadata?.phone||""
   });
-  if(insertError) console.log(insertError.message);
+ }
+
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data,error}=await db.rpc("is_admin");
+
+ if(error){
+  console.log("Erreur Admin:",error.message);
+  return;
+ }
+
+ isAdmin=data===true;
+
+ document.getElementById("adminNav")
+ .classList.toggle("hidden",!isAdmin);
+
+ if(isAdmin){
+  loadAdminDeposits();
  }
 }
 
 async function logout(){
  await db.auth.signOut();
+
  currentUser=null;
+ isAdmin=false;
+
  document.getElementById("app").classList.add("hidden");
  document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("adminNav").classList.add("hidden");
 }
 
 function showPage(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ if(page==="admin"&&!isAdmin){
+  alert("Accès réservé à l'administrateur.");
+  return;
+ }
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
  document.getElementById(page).classList.add("active");
+
+ if(page==="admin"){
+  loadAdminDeposits();
+ }
 }
 
 async function submitDeposit(){
@@ -252,9 +361,22 @@ async function submitDeposit(){
  const reference=document.getElementById("reference").value.trim();
  const message=document.getElementById("depositMessage");
 
- if(!currentUser){message.textContent="Connectez-vous.";return;}
- if(amount<2500){message.textContent="Minimum 2500 Ar.";return;}
- if(!reference){message.textContent="Entrez la référence de transaction.";return;}
+ if(!currentUser){
+  message.textContent="Connectez-vous.";
+  return;
+ }
+
+ if(!Number.isFinite(amount)||amount<2500){
+  message.textContent="Minimum 2500 Ar.";
+  return;
+ }
+
+ if(!reference){
+  message.textContent="Entrez la référence de transaction.";
+  return;
+ }
+
+ message.textContent="Envoi en cours...";
 
  const {error}=await db.from("deposit_requests").insert({
   user_id:currentUser.id,
@@ -264,7 +386,93 @@ async function submitDeposit(){
   status:"pending"
  });
 
- message.textContent=error?error.message:"Demande envoyée. En attente de validation.";
+ message.textContent=error?
+ "Erreur: "+error.message:
+ "Demande envoyée. En attente de validation.";
+}
+
+async function loadAdminDeposits(){
+ const area=document.getElementById("adminDeposits");
+
+ if(!isAdmin){
+  area.textContent="Accès refusé.";
+  return;
+ }
+
+ area.textContent="Chargement...";
+
+ const {data,error}=await db
+ .from("deposit_requests")
+ .select("*")
+ .order("id",{ascending:false});
+
+ if(error){
+  area.textContent="Erreur: "+error.message;
+  return;
+ }
+
+ area.innerHTML="";
+
+ if(!data||data.length===0){
+  area.textContent="Aucune demande de dépôt.";
+  return;
+ }
+
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const title=document.createElement("h3");
+  title.textContent="Dépôt: "+item.amount+" Ar";
+
+  const details=document.createElement("p");
+  details.textContent=
+   "Utilisateur: "+item.user_id+
+   " | Méthode: "+item.method+
+   " | Référence: "+item.reference+
+   " | Statut: "+item.status;
+
+  card.append(title,details);
+
+  if(item.status==="pending"){
+   const approve=document.createElement("button");
+   approve.textContent="Approuver";
+   approve.onclick=()=>updateDeposit(item.id,"approved");
+
+   const reject=document.createElement("button");
+   reject.textContent="Refuser";
+   reject.onclick=()=>updateDeposit(item.id,"rejected");
+
+   card.append(approve,reject);
+  }
+
+  area.appendChild(card);
+ });
+}
+
+async function updateDeposit(id,status){
+ if(!isAdmin)return;
+
+ const confirmed=confirm(
+  status==="approved"?
+  "Avez-vous vérifié le paiement avant de confirmer ?":
+  "Voulez-vous refuser cette demande ?"
+ );
+
+ if(!confirmed)return;
+
+ const {error}=await db
+ .from("deposit_requests")
+ .update({status:status})
+ .eq("id",id);
+
+ if(error){
+  alert("Erreur: "+error.message);
+  return;
+ }
+
+ alert("Statut mis à jour.");
+ await loadAdminDeposits();
 }
 
 async function requestWithdraw(){
@@ -273,9 +481,11 @@ async function requestWithdraw(){
 }
 
 db.auth.getSession().then(({data,error})=>{
- if(error) return;
- if(data.session) openApp(data.session.user);
+ if(!error&&data.session){
+  openApp(data.session.user);
+ }
 });
 </script>
+
 </body>
 </html>
