@@ -3,276 +3,270 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Novagain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVAGAIN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#09245e}
-header{background:linear-gradient(120deg,#0033ad,#087bff);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold}
-main{padding:14px;max-width:650px;margin:auto;padding-bottom:85px}
-.welcome{background:linear-gradient(120deg,#002c9e,#087bff);color:white;padding:20px;border-radius:16px;margin-bottom:15px}
-.balance{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #b5cafa;margin-bottom:15px}
-.balance small{color:#52688f}
-.amount{font-size:30px;font-weight:bold;margin-top:8px}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0}
-.actions button{border:0;border-radius:12px;padding:15px 3px;color:white;font-weight:bold;background:#0864ed}
-.actions button:nth-child(2){background:#00bd81}
-.actions button:nth-child(3){background:#a329e8}
-.actions button:nth-child(4){background:#f5a900}
-.card{background:white;padding:17px;border-radius:15px;margin-bottom:14px;box-shadow:0 2px 8px #d3e0f5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
-.stats div{background:#f2f6ff;padding:12px 3px;border-radius:10px;font-size:12px}
-.stats strong{display:block;font-size:17px;margin-top:6px}
-.daily{background:linear-gradient(100deg,#002b9a,#087bff);color:white;padding:17px;border-radius:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 3px;box-shadow:0 -3px 12px #ccd8ed}
-nav button{border:0;background:none;color:#12336e;font-size:12px;font-weight:bold}
-button{cursor:pointer}
-h3{margin-top:0}
-.page{display:none}
+body{margin:0;background:#eef4ff;font-family:Arial;color:#102b59}
+header{background:linear-gradient(135deg,#0755d9,#168bff);color:white;padding:20px;border-radius:0 0 22px 22px}
+header h2{margin:0}
+.container{padding:16px;max-width:600px;margin:auto}
+.card{background:white;padding:17px;border-radius:15px;margin:13px 0;box-shadow:0 3px 12px #0000000d}
+button{border:0;background:#1268e8;color:white;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd8ec;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 3px;box-shadow:0 -3px 12px #0001}
+nav button{background:white;color:#1456b9;padding:8px;font-size:12px}
+.page{display:none;padding-bottom:75px}
 .page.active{display:block}
-.method{border:1px solid #d9e5f8;border-radius:10px;padding:13px;margin:9px 0;display:flex;align-items:center;gap:12px;background:#f8faff}
-.method input{width:auto}
-input[type=number],input[type=text],input[type=file]{width:100%;padding:12px;margin:8px 0;border:1px solid #d0def2;border-radius:9px}
-.copy{background:#087bff;padding:10px 15px;border-radius:8px;color:white;border:0}
-.primary{width:100%;padding:13px;margin-top:12px;background:#064fe0;color:white;border:0;border-radius:9px;font-weight:bold}
-.address{background:#edf4ff;padding:12px;border-radius:9px;overflow-wrap:anywhere;margin:10px 0;font-weight:bold}
-.paymentDetails{display:none;margin-top:15px}
-.back{background:#e7efff;color:#0646b5;margin-bottom:12px}
-.note{font-size:12px;color:#637696;line-height:1.5}
-@media(max-width:360px){.amount{font-size:25px}.actions{gap:4px}.actions button{font-size:11px}}
+.full{width:100%}
+.small{font-size:13px;color:#667}
+.auth{max-width:420px;margin:35px auto;padding:20px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
+<div id="auth" class="auth">
+ <div class="card">
+  <h1 style="color:#1268e8;text-align:center">NOVAGAIN</h1>
+  <h3 id="authTitle">Connexion</h3>
+  <div id="registerFields" class="hidden">
+   <input id="fullName" placeholder="Nom complet">
+   <input id="phone" placeholder="Téléphone">
+  </div>
+  <input id="email" type="email" placeholder="Adresse email">
+  <input id="password" type="password" placeholder="Mot de passe">
+  <button class="full" onclick="authenticate()">Continuer</button>
+  <p id="authMessage" class="small"></p>
+  <p onclick="toggleAuth()" style="color:#1268e8;cursor:pointer;text-align:center">
+   Créer un compte / Se connecter
+  </p>
+ </div>
+</div>
+
+<div id="app" class="hidden">
 <header>
-<div class="logo">👛 NOVAGAIN</div>
-<div>🔔　👤</div>
+ <h2>👛 NOVAGAIN</h2>
+ <p>Bienvenue sur votre espace</p>
 </header>
 
-<main>
+<div class="container">
 
-<!-- ACCUEIL -->
-<section id="Accueil" class="page active">
-<div class="welcome">
-<strong>Bonjour, Bienvenue sur Novagain !</strong>
-<p>Ensemble vers plus de gains 💙</p>
+<section id="home" class="page active">
+ <div class="card">
+  <p>Solde disponible</p>
+  <h1 id="balance">0 Ar</h1>
+  <p class="small" id="userName">Mon compte</p>
+ </div>
+ <div class="card">
+  <h3>Bienvenue sur NOVAGAIN</h3>
+  <p>Gérez votre compte, vos dépôts et vos retraits.</p>
+ </div>
+ <div class="card">
+  <button onclick="showPage('deposit')">Dépôt</button>
+  <button onclick="showPage('withdraw')">Retrait</button>
+  <button onclick="showPage('daily')">Daily Claim</button>
+  <button onclick="showPage('tasks')">Tâches</button>
+ </div>
+</section>
+
+<section id="deposit" class="page">
+ <div class="card">
+  <h3>Effectuer un dépôt</h3>
+  <label>Montant (minimum 2500 Ar)</label>
+  <input id="depositAmount" type="number" placeholder="Montant en Ariary">
+  <label>Méthode de paiement</label>
+  <select id="depositMethod">
+   <option>Orange Money</option>
+   <option>Airtel Money</option>
+   <option>USDT BEP20</option>
+  </select>
+  <div class="card">
+   <b>Orange Money</b><br>0373365322<br>
+   Nom : Zafimanoela Sija
+   <hr>
+   <b>Airtel Money</b><br>0334845239<br>
+   Nom : Zafimanoela Tsirongaty Angelot Lambo
+   <hr>
+   <b>USDT BEP20</b><br>
+   0x3f5FAB78aA28957A8168e0b00900C63141b6aE4C
+  </div>
+  <input id="reference" placeholder="Référence de transaction">
+  <button class="full" onclick="submitDeposit()">Envoyer la demande</button>
+  <p id="depositMessage" class="small"></p>
+ </div>
+</section>
+
+<section id="withdraw" class="page">
+ <div class="card">
+  <h3>Demande de retrait</h3>
+  <input id="withdrawAmount" type="number" placeholder="Montant (minimum 2500 Ar)">
+  <select id="withdrawMethod">
+   <option>Orange Money</option>
+   <option>Airtel Money</option>
+   <option>MVola</option>
+  </select>
+  <input id="withdrawPhone" placeholder="Numéro de réception">
+  <button class="full" onclick="requestWithdraw()">Envoyer la demande</button>
+  <p id="withdrawMessage"></p>
+ </div>
+</section>
+
+<section id="daily" class="page">
+ <div class="card">
+  <h3>Daily Claim</h3>
+  <p>Les récompenses éventuelles dépendent des règles validées de la plateforme.</p>
+  <button class="full" onclick="alert('Daily Claim non activé pour le moment.')">Réclamer</button>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <div class="card">
+  <h3>Tâches quotidiennes</h3>
+  <p>Les missions seront affichées ici après activation.</p>
+ </div>
+</section>
+
+<section id="history" class="page">
+ <div class="card">
+  <h3>Historique</h3>
+  <p>Votre historique apparaîtra ici.</p>
+ </div>
+</section>
+
+<section id="team" class="page">
+ <div class="card">
+  <h3>Équipe</h3>
+  <p>Votre espace de parrainage.</p>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <div class="card">
+  <h3>Mon profil</h3>
+  <p id="profileEmail"></p>
+  <button class="full" onclick="logout()">Déconnexion</button>
+ </div>
+</section>
+
 </div>
-
-<section class="balance">
-<small>👁 Solde disponible</small>
-<div class="amount">0 Ar</div>
-</section>
-
-<div class="actions">
-<button onclick="show('Dépôt')">⬇️<br>Dépôt</button>
-<button onclick="show('Retrait')">⬆️<br>Retrait</button>
-<button onclick="show('Daily Claim')">🎁<br>Daily</button>
-<button onclick="show('Tâches')">📋<br>Tâches</button>
-</div>
-
-<section class="card">
-<h3>📊 Statistiques</h3>
-<div class="stats">
-<div>👥 Membres<strong>0</strong></div>
-<div>🔄 Transactions<strong>0</strong></div>
-<div>🏆 Récompenses<strong>0 Ar</strong></div>
-</div>
-</section>
-
-<section class="daily">
-<h3>👑 Daily Claim</h3>
-Connectez-vous chaque jour pour découvrir vos missions !
-</section>
-
-<section class="card">
-<h3>Bienvenue sur NOVAGAIN</h3>
-<p>Votre plateforme de missions et d'opportunités.</p>
-</section>
-</section>
-
-<!-- DEPOT -->
-<section id="Dépôt" class="page">
-<button class="back" onclick="show('Accueil')">← Retour à l'accueil</button>
-
-<div class="card">
-<h2>💰 Effectuer un dépôt</h2>
-<p>Choisissez votre méthode de paiement.</p>
-
-<label class="method">
-<input type="radio" name="method" value="orange" onchange="showPayment()">
-🟠 Orange Money
-</label>
-
-<label class="method">
-<input type="radio" name="method" value="airtel" onchange="showPayment()">
-🔴 Airtel Money
-</label>
-
-<label class="method">
-<input type="radio" name="method" value="usdt" onchange="showPayment()">
-💎 USDT BEP20
-</label>
-
-<div id="paymentDetails" class="paymentDetails">
-<h3 id="paymentTitle"></h3>
-<p id="paymentName"></p>
-<div class="address" id="paymentAddress"></div>
-<button class="copy" onclick="copyPayment()">📋 Copier les coordonnées</button>
-</div>
-
-<hr>
-<label>Montant à déposer (Ar)</label>
-<input type="number" id="depositAmount" min="2500" placeholder="Minimum 2500 Ar">
-
-<label>Référence / Transaction Hash</label>
-<input type="text" id="transactionRef" placeholder="Référence du transfert">
-
-<label>Preuve de paiement</label>
-<input type="file" id="paymentProof" accept="image/*">
-
-<button class="primary" onclick="submitDeposit()">✓ Confirmer mon dépôt</button>
-
-<p class="note">
-Votre demande devra être vérifiée par l'administrateur avant toute validation.
-Ne communiquez jamais votre mot de passe ou votre clé privée.
-</p>
-<p id="depositMessage"></p>
-</div>
-</section>
-
-<!-- AUTRES PAGES -->
-<section id="Retrait" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>💸 Retrait</h2>
-<p>Choisissez votre méthode de retrait.</p>
-<select id="withdrawMethod">
-<option>Orange Money</option>
-<option>Airtel Money</option>
-<option>MVola</option>
-</select>
-<input type="number" id="withdrawAmount" placeholder="Montant à retirer">
-<input type="text" id="withdrawNumber" placeholder="Votre numéro">
-<button class="primary" onclick="alert('Le retrait sera disponible après connexion du serveur.')">Demander un retrait</button>
-</div>
-</section>
-
-<section id="Daily Claim" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>🎁 Daily Claim</h2>
-<p>Consultez vos missions quotidiennes.</p>
-<p>Les récompenses seront disponibles après validation des missions.</p>
-</div>
-</section>
-
-<section id="Tâches" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>📋 Mes tâches</h2>
-<p>Les missions seront publiées ici.</p>
-</div>
-</section>
-
-<section id="Historique" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>🕘 Historique</h2>
-<p>Aucune transaction pour le moment.</p>
-</div>
-</section>
-
-<section id="Équipe" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>👥 Mon équipe</h2>
-<p>Votre espace de parrainage.</p>
-</div>
-</section>
-
-<section id="Profil" class="page">
-<div class="card">
-<button class="back" onclick="show('Accueil')">← Retour</button>
-<h2>👤 Mon profil</h2>
-<input type="text" placeholder="Nom complet">
-<input type="text" placeholder="Téléphone">
-<input type="text" placeholder="Email">
-<button class="primary" onclick="alert('La sauvegarde nécessite un serveur sécurisé.')">Enregistrer</button>
-</div>
-</section>
-
-</main>
 
 <nav>
-<button onclick="show('Accueil')">🏠<br>Accueil</button>
-<button onclick="show('Historique')">🕘<br>Historique</button>
-<button onclick="show('Équipe')">👥<br>Équipe</button>
-<button onclick="show('Profil')">👤<br>Profil</button>
+ <button onclick="showPage('home')">Accueil</button>
+ <button onclick="showPage('history')">Historique</button>
+ <button onclick="showPage('team')">Équipe</button>
+ <button onclick="showPage('profile')">Profil</button>
 </nav>
+</div>
 
 <script>
-const paymentData={
-orange:{
-title:"Orange Money",
-name:"Nom du bénéficiaire : Zafimanoela Sija",
-address:"0373365322"
-},
-airtel:{
-title:"Airtel Money",
-name:"Nom du bénéficiaire : Zafimanoela Tsirongaty Angelot Lambo",
-address:"0334845239"
-},
-usdt:{
-title:"USDT BEP20",
-name:"Wallet Admin",
-address:"0x3f5FAB78aA28957A8168e0b00900C63141b6aE4C"
-}
-};
+const SUPABASE_URL = "https://voulxgghuzoannrczbno.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bypqGOID3GpRjn4NyVimgw_paJyo6Cy";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function show(page){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(page).classList.add('active');
-window.scrollTo(0,0);
+let registering = false;
+let currentUser = null;
+
+function toggleAuth(){
+ registering = !registering;
+ document.getElementById("registerFields").classList.toggle("hidden",!registering);
+ document.getElementById("authTitle").textContent = registering ? "Inscription" : "Connexion";
+ document.getElementById("authMessage").textContent = "";
 }
 
-function showPayment(){
-const selected=document.querySelector('input[name="method"]:checked');
-if(!selected)return;
-const d=paymentData[selected.value];
-document.getElementById('paymentTitle').textContent=d.title;
-document.getElementById('paymentName').textContent=d.name;
-document.getElementById('paymentAddress').textContent=d.address;
-document.getElementById('paymentDetails').style.display='block';
+async function authenticate(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("authMessage");
+ message.textContent="Chargement...";
+ let result;
+
+ if(registering){
+  const full_name=document.getElementById("fullName").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  result=await db.auth.signUp({
+   email,password,
+   options:{data:{full_name,phone}}
+  });
+ }else{
+  result=await db.auth.signInWithPassword({email,password});
+ }
+
+ if(result.error){
+  message.textContent=result.error.message;
+  return;
+ }
+ if(result.data.session){
+  await openApp(result.data.user);
+ }else{
+  message.textContent="Vérifiez votre email puis connectez-vous.";
+ }
 }
 
-function copyPayment(){
-const selected=document.querySelector('input[name="method"]:checked');
-if(!selected)return;
-const address=paymentData[selected.value].address;
-if(navigator.clipboard && window.isSecureContext){
-navigator.clipboard.writeText(address)
-.then(()=>alert("Coordonnées copiées !"))
-.catch(()=>alert("Copiez : "+address));
-}else{
-alert("Copiez manuellement : "+address);
-}
+async function openApp(user){
+ currentUser=user;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+
+ const name=user.user_metadata?.full_name || "Mon compte";
+ document.getElementById("userName").textContent=name;
+ document.getElementById("profileEmail").textContent=user.email;
+
+ const {data,error}=await db.from("profiles")
+  .select("*").eq("id",user.id).maybeSingle();
+
+ if(!data && !error){
+  await db.from("profiles").insert({
+   id:user.id,
+   full_name:name,
+   phone:user.user_metadata?.phone || ""
+  });
+ }
 }
 
-function submitDeposit(){
-const selected=document.querySelector('input[name="method"]:checked');
-const amount=Number(document.getElementById('depositAmount').value);
-const ref=document.getElementById('transactionRef').value.trim();
-const proof=document.getElementById('paymentProof').files[0];
-
-if(!selected){alert("Choisissez une méthode de paiement.");return;}
-if(!amount || amount<2500){alert("Le dépôt minimum est de 2500 Ar.");return;}
-if(!ref){alert("Entrez la référence du paiement.");return;}
-if(!proof){alert("Ajoutez une preuve de paiement.");return;}
-
-document.getElementById('depositMessage').textContent=
-"Formulaire vérifié localement. La demande n'a pas encore été envoyée à l'administrateur. Le serveur sécurisé doit être connecté.";
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
 }
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+}
+
+async function submitDeposit(){
+ const amount=Number(document.getElementById("depositAmount").value);
+ const method=document.getElementById("depositMethod").value;
+ const reference=document.getElementById("reference").value.trim();
+ const message=document.getElementById("depositMessage");
+
+ if(!currentUser){message.textContent="Connectez-vous.";return;}
+ if(amount<2500){message.textContent="Minimum 2500 Ar.";return;}
+ if(!reference){message.textContent="Entrez la référence de transaction.";return;}
+
+ const {error}=await db.from("deposit_requests").insert({
+  user_id:currentUser.id,
+  amount:amount,
+  method:method,
+  reference:reference,
+  status:"pending"
+ });
+
+ message.textContent=error ? error.message :
+ "Demande envoyée. En attente de validation.";
+}
+
+async function requestWithdraw(){
+ document.getElementById("withdrawMessage").textContent=
+ "Le retrait en ligne n'est pas encore activé.";
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) openApp(data.session.user);
+});
 </script>
 </body>
 </html>
